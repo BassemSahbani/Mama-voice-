@@ -91,11 +91,18 @@ jobs:
             sha256sum "$f"
           done
 
-      # 5) El artifact yetnazzel .zip (GitHub yaghlfou b zip automatiquement).
+      # 5) Esm el APK = MamaVoice-v3.0.apk (el numéro build yetktab jwa el APK: versionName)
+      - name: Name the APK
+        run: |
+          mkdir -p "$ROOT/dist"
+          cp "$ROOT"/app/build/outputs/apk/debug/*.apk "$ROOT/dist/MamaVoice-v${APPVER}.apk"
+          ls -l "$ROOT/dist"
+
+      # 6) El artifact yetnazzel .zip (GitHub yaghlfou b zip automatiquement).
       #    compression-level: 0 -> el APK deja compressé, donc zip asra3 w a9al 5atar corruption
       - uses: actions/upload-artifact@v4
         with:
           name: MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}
-          path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.ROOT }}/dist/MamaVoice-v${{ env.APPVER }}.apk
           compression-level: 0
           if-no-files-found: error
