@@ -44,6 +44,8 @@ jobs:
       - name: Export models (kNN-VC -> ONNX)
         if: steps.models.outputs.cache-hit != 'true'
         working-directory: ${{ env.ROOT }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # bech el GitHub ma ya3tich 403 rate limit
         run: |
           pip install torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
           pip install "numpy<2" onnx onnxruntime
