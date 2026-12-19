@@ -68,6 +68,11 @@ jobs:
         run: |
           set -o pipefail
           gradle assembleDebug --console=plain 2>&1 | tee build.log
+      - name: Version
+        if: always()
+        run: |
+          VER=$(grep -oP 'val appVersion = "\K[^"]+' "$ROOT/app/build.gradle.kts" || echo "x")
+          echo "APPVER=$VER" >> "$GITHUB_ENV"
       - name: Show Kotlin errors
         if: failure()
         working-directory: ${{ env.ROOT }}
@@ -76,8 +81,8 @@ jobs:
           grep -E '^e: ' build.log | sed -E 's#file://.*/app/src/#app/src/#' | head -40 || true
           echo "=============================="
 
-      # 4) Nafs el esm kima 9bal: MamaVoice-apk / app-debug.apk
+      # 4) El artifact w el APK fihom el version w numéro el build: MamaVoice-v2.6-b57 / MamaVoice-v2.6-b57-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MamaVoice-apk
+          name: MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}
           path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
