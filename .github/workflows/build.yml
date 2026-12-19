@@ -81,8 +81,21 @@ jobs:
           grep -E '^e: ' build.log | sed -E 's#file://.*/app/src/#app/src/#' | head -40 || true
           echo "=============================="
 
-      # 4) El artifact w el APK fihom el version w numéro el build: MamaVoice-v2.6-b57 / MamaVoice-v2.6-b57-debug.apk
+      # 4) N-verifiw el APK s7i7 (CRC) 9bal el upload + n'affichiw el taille w el sha256
+      - name: Verify APK integrity
+        run: |
+          set -e
+          for f in "$ROOT"/app/build/outputs/apk/debug/*.apk; do
+            unzip -tq "$f"
+            ls -l "$f"
+            sha256sum "$f"
+          done
+
+      # 5) El artifact yetnazzel .zip (GitHub yaghlfou b zip automatiquement).
+      #    compression-level: 0 -> el APK deja compressé, donc zip asra3 w a9al 5atar corruption
       - uses: actions/upload-artifact@v4
         with:
           name: MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}
           path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
+          compression-level: 0
+          if-no-files-found: error
