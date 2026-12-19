@@ -52,7 +52,13 @@ jobs:
       # 3) Build
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+      # El Android SDK mawjoud deja 3al runner: n9bel ken el licenses (bla action o5ra)
+      - name: Accept Android licenses
+        run: |
+          SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+          SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
       - name: Build debug APK
