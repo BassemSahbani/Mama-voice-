@@ -8,49 +8,59 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
 
-      - name: Unzip project
-        run: unzip -q -o MamaVoice.zip
+      # 1) Yal9a a7dath .zip fil repo (ay essem), yfakkou, w yal9a dossier el projet fih (settings.gradle.kts)
+      - name: Find and unzip latest project zip
+        run: |
+          set -e
+          BEST=""; BT=0
+          mapfile -t ZIPS < <(git ls-files '*.zip')
+          for z in "${ZIPS[@]}"; do
+            t=$(git log -1 --format=%ct -- "$z")
+            if [ "$t" -ge "$BT" ]; then BT=$t; BEST="$z"; fi
+          done
+          if [ -n "$BEST" ]; then
+            echo "Using zip: $BEST"
+            mkdir -p _src && unzip -q -o "$BEST" -d _src
+            ROOT=$(dirname "$(find _src -name settings.gradle.kts | head -1)")
+          else
+            echo "No zip found, using repo files"
+            ROOT=.
+          fi
+          test -f "$ROOT/settings.gradle.kts" || { echo "ERROR: ma l9itch el projet (settings.gradle.kts)"; exit 1; }
+          echo "ROOT=$(realpath "$ROOT")" >> "$GITHUB_ENV"
+          echo "Project root: $ROOT"
 
+      # 2) Les models (kNN-VC -> ONNX): ma yetbaddlouch bin el versions, donc cache
       - uses: actions/cache@v4
         id: models
         with:
-          path: MamaVoice/app/src/main/assets
-          key: models-${{ hashFiles('MamaVoice/tools/export_models.py') }}
-
+          path: ${{ env.ROOT }}/app/src/main/assets
+          key: models-v1-${{ hashFiles('tools/export_models.py', '_src/**/tools/export_models.py') }}
       - uses: actions/setup-python@v5
         if: steps.models.outputs.cache-hit != 'true'
-        with:
-          python-version: "3.10"
-
-      - name: Export models (kNN-VC to ONNX)
+        with: { python-version: "3.10" }
+      - name: Export models (kNN-VC -> ONNX)
         if: steps.models.outputs.cache-hit != 'true'
-        working-directory: MamaVoice
+        working-directory: ${{ env.ROOT }}
         run: |
           pip install torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
           pip install "numpy<2" onnx onnxruntime
           python tools/export_models.py app/src/main/assets
 
+      # 3) Build
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Accept Android licenses
-        run: |
-          mkdir -p "$ANDROID_HOME/licenses"
-          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n" > "$ANDROID_HOME/licenses/android-sdk-license"
-          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
-
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
-
-      - name: Build APK
-        working-directory: MamaVoice
+        with: { gradle-version: 8.7 }
+      - name: Build debug APK
+        working-directory: ${{ env.ROOT }}
         run: gradle assembleDebug
 
+      # 4) Nafs el esm kima 9bal: MamaVoice-apk / app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MamaVoice-apk
-          path: MamaVoice/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
