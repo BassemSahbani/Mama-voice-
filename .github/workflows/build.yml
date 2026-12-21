@@ -97,16 +97,14 @@ jobs:
       - name: Name the APK
         run: |
           mkdir -p "$ROOT/dist"
-          cp "$ROOT"/app/build/outputs/apk/debug/*.apk "$ROOT/dist/MamaVoice-v${APPVER}.apk"
+          cp "$ROOT"/app/build/outputs/apk/debug/*.apk "$ROOT/dist/MamaVoice-v${APPVER}-b${{ github.run_number }}.apk"
           ls -l "$ROOT/dist"
 
-      # 6) El artifact yetnazzel .zip (GitHub yaghlfou b zip automatiquement).
-      #    compression-level: 0 -> el APK deja compressé, donc zip asra3 w a9al 5atar corruption
-      - uses: actions/upload-artifact@v4
+      # 6) El APK yethabbet direct (.apk), bla zip
+      - uses: actions/upload-artifact@v7
         with:
-          name: MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}
-          path: ${{ env.ROOT }}/dist/MamaVoice-v${{ env.APPVER }}.apk
-          compression-level: 0
+          path: ${{ env.ROOT }}/dist/MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}.apk
+          archive: false
           if-no-files-found: error
 
       # 7) El APK direct fi Releases (bla zip)
