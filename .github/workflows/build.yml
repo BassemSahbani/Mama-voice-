@@ -100,11 +100,12 @@ jobs:
           cp "$ROOT"/app/build/outputs/apk/debug/*.apk "$ROOT/dist/MamaVoice-v${APPVER}-b${{ github.run_number }}.apk"
           ls -l "$ROOT/dist"
 
-      # 6) El APK yethabbet direct (.apk), bla zip
-      - uses: actions/upload-artifact@v7
+      # 6) El artifact yetnazzel .zip. Level 1 (mouch 0): el extractor mta3 el telephone ynajem yfail m3a zip "stored"
+      - uses: actions/upload-artifact@v4
         with:
+          name: MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}
           path: ${{ env.ROOT }}/dist/MamaVoice-v${{ env.APPVER }}-b${{ github.run_number }}.apk
-          archive: false
+          compression-level: 1
           if-no-files-found: error
 
       # 7) El APK direct fi Releases (bla zip)
