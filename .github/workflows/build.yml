@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -106,3 +108,13 @@ jobs:
           path: ${{ env.ROOT }}/dist/MamaVoice-v${{ env.APPVER }}.apk
           compression-level: 0
           if-no-files-found: error
+
+      # 7) El APK direct fi Releases (bla zip)
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${APPVER}-b${{ github.run_number }}"
+          gh release create "$TAG" "$ROOT"/dist/*.apk \
+            --target "$GITHUB_SHA" --title "MamaVoice $TAG" --notes "APK" \
+          || gh release upload "$TAG" "$ROOT"/dist/*.apk --clobber
